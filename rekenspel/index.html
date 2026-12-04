@@ -150,29 +150,39 @@ input[type=text]{font:inherit;font-size:1.4rem;padding:.6rem 1rem;border-radius:
 .diploma .sub{font-size:.95rem;color:#5a4a1a}
 @keyframes spin{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 #end .endcard.win{border:3px solid #ffd166;box-shadow:0 0 40px rgba(255,209,102,.5)}
-.backlink{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:12px;font-size:1.5rem;text-decoration:none;opacity:.6}
+.homebtn{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:6px;z-index:61;width:58px;height:58px;border-radius:16px;border:3px solid var(--line);background:var(--panel);font-size:2rem;line-height:1;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.15);text-decoration:none}
+.homebtn:active{transform:scale(.94)}
+#start{padding-top:70px}
+#game .topbar{padding-left:66px}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;width:min(36rem,94vw)}
+@media (max-width:480px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lvl{width:auto;height:auto;min-height:84px;padding:.4rem .3rem;border-radius:18px;border:3px solid var(--line);background:var(--panel);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;position:relative;box-shadow:0 3px 0 var(--line)}
+.lvl .ic{font-size:1.6rem;line-height:1}
+.lvl .ex{font-family:var(--display);font-weight:700;font-size:1.15rem;white-space:nowrap}
+.lvl .nr{position:absolute;left:6px;top:3px;font:800 .8rem var(--body);color:var(--muted)}
+.lvl.sel{border-color:var(--accent2);background:var(--card);box-shadow:0 0 0 4px rgba(79,124,255,.35);transform:scale(1.05)}
 @media (prefers-reduced-motion:reduce){.hero,.walker.hop,.station.done.new,.ear,.diploma,.diploma .medal,.sticker-toast div{animation:none}}
 </style>
 </head>
 <body>
 <button class="langbtn" id="langbtn" type="button" aria-label="Taal / Language"></button>
+<a class="homebtn" id="homebtn" href="../" aria-label="Home">🏠</a>
 
 <!-- STARTSCHERM -->
 <section id="start" class="screen">
-  <a class="backlink" href="../" aria-label="Terug naar de spelletjes">🏠</a>
   <button class="gear" id="gearbtn" type="button" aria-label="Settings">⚙️</button>
   <div class="hero" aria-hidden="true">🐸 <b>1</b> 🍎🍎 <b>2</b> ⭐⭐⭐ <b>3</b></div>
   <h1 data-t="title"></h1>
   <p data-t="intro"></p>
   <div class="label" data-t="who"></div>
   <div class="avatars" id="avatars"></div>
+  <div class="label" data-t="startLevel"></div>
+  <div class="levels" id="levels"></div>
   <form class="namebox" id="nameform">
     <input type="text" id="naam" placeholder="" autocomplete="off" maxlength="20" required>
     <button class="btn" type="submit"><span data-t="start"></span> 🚀</button>
   </form>
   <div id="settings" hidden>
-    <div class="label" data-t="startLevel"></div>
-    <div class="levels" id="levels"></div>
     <label class="label" style="display:flex;gap:.5rem;align-items:center;justify-content:center"><input type="checkbox" id="soundopt" checked> <span data-t="soundOpt"></span></label>
   </div>
 </section>
@@ -217,7 +227,7 @@ const SETS=[['🐸','🐱','🐶','🐰','🐥','🦋','🐟','🐢','🐞','�
 /* Teksten: Engels (standaard, heel eenvoudige woorden) en Nederlands. */
 const LANGS={
   en:{flag:'🇬🇧',name:'English',voice:/^en(-|_)(GB|US)/i,voiceAny:/^en/i,
-    title:'Math Game',intro:'Count, add and take away. It gets a little harder. 8 in a row gives a sticker!',who:'Who are you?',askName:'What is your name?',start:'Start!',startLevel:'Start at level',soundOpt:'Sound and voice',again:'Play again!',
+    title:'Math Game',intro:'Count, add and take away. It gets a little harder. 8 in a row gives a sticker!',who:'Who are you?',askName:'What is your name?',start:'Start!',startLevel:'Pick your level',soundOpt:'Sound and voice',again:'Play again!',
     level:'level',next:'Next',praise:['Good job!','Super!','Well done!','Yes!','Great!','Wow!','Nice!'],tryAgain:'Try again!',sayTryAgain:'Not yet. Try again!',sticker:'A sticker!',
     hi:n=>`Hi ${n}! Let's go.`,harder:'You are very good. Now it gets a little harder!',
     itIs:a=>`It is ${a}`,thisOne:'This one',thereAre:n=>`There are ${n}.`,makes10:n=>`${n} more makes 10.`,answerIs:a=>`The answer is ${a}.`,
@@ -228,7 +238,7 @@ const LANGS={
        add:q=>`${q.a} and ${q.b}. How many together?`,sub:q=>`There are ${q.a}. ${q.b} go away. How many are left?`,make10:q=>`There are ${q.k} dots. How many more to make 10?`,
        abstract:q=>q.op==='+'?`${q.a} plus ${q.b} is?`:`${q.a} take away ${q.b} is?`}},
   nl:{flag:'🇳🇱',name:'Nederlands',voice:/^nl(-|_)NL/i,voiceAny:/^nl/i,
-    title:'Rekenspel',intro:'Tellen, erbij en eraf. Het wordt steeds een beetje moeilijker. 8 goed achter elkaar geeft een sticker!',who:'Wie ben jij?',askName:'Hoe heet je?',start:'Start!',startLevel:'Begin op niveau',soundOpt:'Geluid en voorleesstem',again:'Nog een keer!',
+    title:'Rekenspel',intro:'Tellen, erbij en eraf. Het wordt steeds een beetje moeilijker. 8 goed achter elkaar geeft een sticker!',who:'Wie ben jij?',askName:'Hoe heet je?',start:'Start!',startLevel:'Kies je niveau',soundOpt:'Geluid en voorleesstem',again:'Nog een keer!',
     level:'niveau',next:'Verder',praise:['Goed zo!','Super!','Knap hoor!','Yes!','Helemaal goed!','Wauw!','Top!'],tryAgain:'Probeer nog eens!',sayTryAgain:'Nog niet goed. Probeer nog eens!',sticker:'Een sticker!',
     hi:n=>`Hoi ${n}! Daar gaan we.`,harder:'Je bent heel goed. Het wordt nu een beetje moeilijker!',
     itIs:a=>`Het is ${a}`,thisOne:'Deze',thereAre:n=>`Het zijn er ${n}.`,makes10:n=>`${n} erbij maakt 10.`,answerIs:a=>`Het goede antwoord is ${a}.`,
@@ -239,6 +249,7 @@ const LANGS={
        add:q=>`${q.a} erbij ${q.b}. Hoeveel is dat samen?`,sub:q=>`Er zijn ${q.a}. Er ${q.b===1?'gaat':'gaan'} ${q.b} weg. Hoeveel blijven er over?`,make10:q=>`Er zijn ${q.k} bolletjes. Hoeveel moeten erbij om 10 te maken?`,
        abstract:q=>q.op==='+'?`${q.a} plus ${q.b} is?`:`${q.a} min ${q.b} is?`}},
 };
+const LEVEL_EX=['🍎🍎🍎','3 · 5','2+1','7−3','6+▢=10','8+5','12+6','17−9'];
 const LEVEL_ICONS=['🐣','🐥','🐤','🐔','🦆','🦅','🦉','🦁'];
 /* Per niveau: grootste getal en welke vraagvormen (met gewicht) meedoen. */
 const LEVELS=[
@@ -256,7 +267,7 @@ const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const store={get(k,d){try{const v=localStorage.getItem('rekenspel.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('rekenspel.'+k,JSON.stringify(v));}catch(e){}}};
 
-const state={naam:'',avatar:AVATARS[0],level:0,maxLevel:0,streakGood:0,streakBad:0,asked:0,correctFirst:0,wrongTotal:0,attempts:0,retry:[],q:null,busy:false,sound:true,stickers:[],run:0};
+const state={naam:'',avatar:AVATARS[0],level:0,maxLevel:0,streakGood:0,streakBad:0,asked:0,correctFirst:0,wrongTotal:0,attempts:0,retry:[],q:null,busy:false,sound:true,stickers:[],run:0,gid:0};
 let startLevel=store.get('level',0);
 let lang=store.get('lang','en'); if(!LANGS[lang]) lang='en';
 const T=()=>LANGS[lang];
@@ -346,7 +357,7 @@ function show(id){ for(const s of ['start','game','end']) $('#'+s).hidden=(s!==i
 function startGame(n){
   Object.assign(state,{naam:n,level:startLevel,maxLevel:startLevel,streakGood:0,streakBad:0,asked:0,correctFirst:0,wrongTotal:0,attempts:0,retry:[],q:null,busy:false,stickers:[],run:0});
   $('#who').innerHTML=`<span>${state.avatar}</span> ${n}`; $('#walker').textContent=state.avatar; buildTrack(); updateJourney();
-  show('game'); say(T().hi(n)); setTimeout(nextQuestion,1200);
+  state.gid++; const g=state.gid; show('game'); say(T().hi(n)); setTimeout(()=>{ if(g===state.gid) nextQuestion(); },1200);
 }
 function nextQuestion(){
   state.busy=false; state.attempts=0; $('#stage').querySelector('.feedback')?.remove();
@@ -358,7 +369,7 @@ function nextQuestion(){
   state.q=q; render(q);
 }
 function feedback(text,cls){ $('#stage').querySelectorAll('.feedback').forEach(x=>x.remove()); const f=document.createElement('div'); f.className='feedback '+cls; f.textContent=text; $('#stage').appendChild(f); return f; }
-function levelUp(){ if(state.level<LEVELS.length-1){ state.level++; state.streakGood=0; state.maxLevel=Math.max(state.maxLevel,state.level); store.set('level',Math.max(0,state.maxLevel-1)); say(T().harder,{keep:true}); } }
+function levelUp(){ if(state.level<LEVELS.length-1){ state.level++; state.streakGood=0; state.maxLevel=Math.max(state.maxLevel,state.level); store.set('level',Math.max(startLevel,state.maxLevel-1)); say(T().harder,{keep:true}); } }
 function levelDown(){ if(state.level>0){ state.level--; state.streakBad=0; } }
 function answer(val,btn){
   if(state.busy) return; const q=state.q; const ok=val===q.answer;
@@ -372,7 +383,7 @@ function answer(val,btn){
     if(state.run>=STEPS){ const s=nextSticker(); state.stickers.push(s); store.set('stickers',[...store.get('stickers',[]),s]); showSticker(s); confetti(innerWidth/2,innerHeight/2,160); wait=2600;
       setTimeout(()=>{ state.run=0; buildTrack(); updateJourney(); },2200); }
     if(state.streakGood>=3){ levelUp(); wait+=800; }
-    setTimeout(nextQuestion,wait);
+    const g=state.gid; setTimeout(()=>{ if(g===state.gid) nextQuestion(); },wait);
   } else {
     state.attempts++; btn.classList.add('bad'); btn.disabled=true; buzz();
     if(state.attempts===1){ state.streakGood=0; state.run=0; updateJourney(); state.streakBad++; state.wrongTotal++; if(state.streakBad>=2) levelDown();
@@ -418,11 +429,13 @@ $('#soundbtn').addEventListener('click',()=>{ state.sound=!state.sound; $('#soun
 $('#soundopt').addEventListener('change',e=>{ state.sound=e.target.checked; $('#soundbtn').textContent=state.sound?'🔊':'🔇'; });
 $('#gearbtn').addEventListener('click',()=>{ $('#settings').hidden=!$('#settings').hidden; });
 $('#langbtn').addEventListener('click',toggleLang);
+$('#homebtn').addEventListener('click',e=>{ if(!$('#start').hidden) return; e.preventDefault(); state.gid++; if(canSpeak()) speechSynthesis.cancel(); if(fw) fw.stop(); state.q=null; $('#naam').value=state.naam;
+  startLevel=store.get('level',startLevel); lv.querySelectorAll('.lvl').forEach((x,i)=>x.classList.toggle('sel',i===startLevel)); show('start'); });
 applyLang();
 
 /* Startscherm: figuurtje en niveau kiezen */
 const av=$('#avatars'); AVATARS.forEach(a=>{ const b=document.createElement('button'); b.type='button'; b.className='avatar'+(a===state.avatar?' sel':''); b.textContent=a; b.addEventListener('click',()=>{ state.avatar=a; av.querySelectorAll('.avatar').forEach(x=>x.classList.toggle('sel',x===b)); say(T().youAre(T().avatar[a])); }); av.appendChild(b); });
-const lv=$('#levels'); LEVELS.forEach((_,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='lvl'+(i===startLevel?' sel':''); b.innerHTML=`${LEVEL_ICONS[i]}<small>${i+1}</small>`; b.addEventListener('click',()=>{ startLevel=i; lv.querySelectorAll('.lvl').forEach(x=>x.classList.toggle('sel',x===b)); }); lv.appendChild(b); });
+const lv=$('#levels'); LEVELS.forEach((_,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='lvl'+(i===startLevel?' sel':''); b.setAttribute('aria-label',`${i+1}`); b.innerHTML=`<span class="nr">${i+1}</span><span class="ic">${LEVEL_ICONS[i]}</span><span class="ex">${LEVEL_EX[i]}</span>`; b.addEventListener('click',()=>{ startLevel=i; lv.querySelectorAll('.lvl').forEach(x=>x.classList.toggle('sel',x===b)); store.set('level',i); say(`${T().level} ${i+1}`); }); lv.appendChild(b); });
 
 /* ===================== VUURWERK ===================== */
 class Fireworks{
